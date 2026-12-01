@@ -86,9 +86,10 @@ git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin main vX.Y.Z
 - Bundle: `ghcr.io/ri-scale/rucio-opa-policy-package/authz:vX.Y.Z` (OPA `bundles.<name>.resource`),
   also attached to the release as `authz-bundle.tar.gz`
 
-Verify (needs gh auth login or GH_TOKEN):
+Verify the downloaded assets (needs `gh auth login`):
 
 ```bash
+gh release download vX.Y.Z -R RI-SCALE/rucio-opa-policy-package -D /tmp/rel && cd /tmp/rel
 gh attestation verify rucio_opa_v1_policy-X.Y.Z-py3-none-any.whl --repo RI-SCALE/rucio-opa-policy-package
 gh attestation verify authz-bundle.tar.gz --repo RI-SCALE/rucio-opa-policy-package
 ```
