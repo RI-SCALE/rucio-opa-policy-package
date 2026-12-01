@@ -1,6 +1,6 @@
 [project]
 name = "rucio-opa-v1-policy"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rucio policy package that delegates permission checks to OPA, deciding by the token's claims"
 readme = "README.md"
 requires-python = ">=3.9"
