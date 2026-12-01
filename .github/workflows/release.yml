@@ -16,22 +16,39 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write        # GitHub Release
+      packages: write        # authz bundle on GHCR
       id-token: write        # provenance
       attestations: write
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.21.1
+      - uses: oras-project/setup-oras@v1
 
       - name: Tag matches pyproject version
         run: test "${GITHUB_REF_NAME#v}" = "$(uv version --short)"
 
+      # Python package and OPA bundle share the version: input schema and rules release together
       - run: uv build
+      - run: make bundle VERSION="$GITHUB_REF_NAME"
 
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: dist/*
 
-      - name: GitHub Release with wheel and sdist
+      - name: authz bundle on GHCR
+        run: |
+          echo "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo '{}' > bundle-config.json
+          oras push "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rucio-opa-policy-package/authz:${GITHUB_REF_NAME}" \
+            --config bundle-config.json:application/vnd.oci.image.config.v1+json \
+            dist/authz-bundle.tar.gz:application/vnd.oci.image.layer.v1.tar+gzip
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: GitHub Release with wheel, sdist and authz bundle
         run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
