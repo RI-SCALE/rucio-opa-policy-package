@@ -34,6 +34,11 @@ fmt-rego: require-opa ## Format own Rego files in place, then check strictly
 	opa check --strict $(OPA_DIR)
 
 .PHONY: bundle
-bundle: require-opa ## OPA bundle of the authz policy into dist/authz-bundle.tar.gz (VERSION= sets its revision)
-	mkdir -p dist
-	opa build -b $(OPA_DIR)/authz --ignore '*_test.rego' $(if $(VERSION),--revision $(VERSION)) -o dist/authz-bundle.tar.gz
+bundle: require-opa ## OPA bundle: authz policy and the vendored evaluator, into dist/authz-bundle.tar.gz (VERSION= sets its revision)
+	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	cp $(OPA_DIR)/authz/authz.rego "$$tmp"/; \
+	cp -r $(OPA_RI_SCALE_DIR)/dep "$$tmp"/dep; \
+	echo '{"roots": ["vo/authz", "dep"]}' > "$$tmp"/.manifest; \
+	mkdir -p dist; out=$$(pwd)/dist/authz-bundle.tar.gz; \
+	(cd "$$tmp" && opa build -b . --ignore '*_test.rego' $(if $(VERSION),--revision $(VERSION)) -o "$$out"); \
+	tar -tzf "$$out" | grep -qx '/authz.rego' || { echo "bundle paths not relative to its root"; tar -tzf "$$out" | head; exit 1; }
