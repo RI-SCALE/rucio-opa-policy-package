@@ -25,7 +25,8 @@ and asks OPA. Only a boolean `true` allows; anything else, including errors, den
   `eduperson_entitlement`, then the issuer's userinfo endpoint (cached per token).
 - `kwargs` (an allow-listed subset) are available to the policy and land in OPA's decision log;
   the testbed's policy decides without them.
-- The Rego policy lives with the deployment (e.g. `configs/opa/authz.rego` in the testbed).
+- The Rego policy ships with the package: `policy/authz/` (see [OPA policy](#opa-policy)),
+  released as an OPA bundle alongside the wheel.
 
 ## Configuration
 
@@ -71,8 +72,9 @@ See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for layout, rules and style.
 ## Releasing
 
 Bump the version in `pyproject.toml`, commit, push a `vX.Y.Z` tag; `release.yml`
-checks that tag and version match, builds wheel and sdist with provenance
-attestation and creates the GitHub Release.
+checks that tag and version match, builds wheel, sdist and the `authz` OPA
+bundle (same version) with provenance attestation, pushes the bundle to GHCR
+and creates the GitHub Release.
 
 ```bash
 uv version X.Y.Z
@@ -80,10 +82,13 @@ git commit -am "chore(release): X.Y.Z"
 git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin main vX.Y.Z
 ```
 
-Wheel: `https://github.com/RI-SCALE/rucio-opa-policy-package/releases/download/vX.Y.Z/rucio_opa_v1_policy-X.Y.Z-py3-none-any.whl`.
+- Wheel: `https://github.com/RI-SCALE/rucio-opa-policy-package/releases/download/vX.Y.Z/rucio_opa_v1_policy-X.Y.Z-py3-none-any.whl`
+- Bundle: `ghcr.io/ri-scale/rucio-opa-policy-package/authz:vX.Y.Z` (OPA `bundles.<name>.resource`),
+  also attached to the release as `authz-bundle.tar.gz`
 
 Verify (needs gh auth login or GH_TOKEN):
 
 ```bash
 gh attestation verify rucio_opa_v1_policy-X.Y.Z-py3-none-any.whl --repo RI-SCALE/rucio-opa-policy-package
+gh attestation verify authz-bundle.tar.gz --repo RI-SCALE/rucio-opa-policy-package
 ```
