@@ -33,3 +33,10 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+      - id: opa-check
+        name: opa check
+        entry: opa check --strict policy
+        language: system
+        files: \.rego$
+        pass_filenames: false
+
