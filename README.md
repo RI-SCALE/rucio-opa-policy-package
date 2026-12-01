@@ -44,6 +44,14 @@ package = rucio_opa_v1_policy
 | `RUCIO_OPA_USERINFO_TIMEOUT` | `3` | Userinfo request timeout (s) |
 | `RUCIO_OPA_DEBUG_INPUT` | off | `1`: log every input document at WARNING |
 
+## OPA policy
+
+`policy/authz/` holds the Rucio authorization policy (`vo.authz.v1`) and its
+unit tests (`make test-rego`). `policy/vendor/opa-ri-scale/dep/` is
+[RI-SCALE/opa-ri-scale's](https://github.com/RI-SCALE/opa-ri-scale) ODRL evaluator, vendored by commit
+(`OPA_RI_SCALE_REF` in the Makefile, `make vendor-opa-ri-scale`); don't edit it
+here.
+
 ## Development
 
 Needs [uv](https://docs.astral.sh/uv/). Targets Python 3.9 (Rucio server image) and later.
