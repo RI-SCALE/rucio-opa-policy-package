@@ -64,8 +64,10 @@ markers = [
 [tool.coverage.run]
 source = ["rucio_opa_v1_policy"]
 branch = true
+relative_files = true      # data files from different jobs combine cleanly
 
 [tool.coverage.report]
+fail_under = 90            # set just below the combined value (make coverage), then raise it
 show_missing = true
 skip_covered = true
 

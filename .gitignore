@@ -16,3 +16,4 @@ wheels/
 .import_linter_cache/
 .coverage
 coverage.xml
+.coverage.*

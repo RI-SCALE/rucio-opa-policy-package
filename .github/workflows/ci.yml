@@ -26,8 +26,14 @@ jobs:
       - if: matrix.python == '3.12'   # dev tooling only (no runtime deps); fixes no longer support 3.9
         run: make audit
       - run: make test-unit
+      - if: matrix.python == '3.12'   # same code on both; one data file is enough
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: .coverage.unit
+          include-hidden-files: true
       - run: make build
-      
+
   rego:
     name: Rego - unit tests
     runs-on: ubuntu-24.04
@@ -47,3 +53,24 @@ jobs:
           enable-cache: true
       - run: make sync
       - run: make test-integration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-integration
+          path: .coverage.integration
+          include-hidden-files: true
+
+  coverage:
+    needs: [check, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: make sync
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+      - name: Combined coverage (summary and gate)
+        run: make -s coverage-report >> "$GITHUB_STEP_SUMMARY"

@@ -27,20 +27,27 @@ audit: ## pip-audit the locked dev environment
 	$(UV) run pip-audit --skip-editable
 
 .PHONY: test-unit
-test-unit: ## Unit tests only (no Docker)
-	$(UV) run pytest tests/unit
+test-unit: ## Unit tests only (no Docker); coverage data in .coverage.unit
+	COVERAGE_FILE=.coverage.unit $(UV) run pytest tests/unit --cov --cov-report= --cov-fail-under=0
 
 .PHONY: test-integration
-test-integration: ## Against a real OPA; set POLICY_TEST_OPA_URL to reuse `make up`, else testcontainers starts it
-	$(UV) run pytest tests/integration -m integration
+test-integration: ## Against a real OPA (coverage data in .coverage.integration); set POLICY_TEST_OPA_URL to reuse `make up`, else testcontainers starts it
+	COVERAGE_FILE=.coverage.integration $(UV) run pytest tests/integration -m integration --cov --cov-report= --cov-fail-under=0
 
 .PHONY: test
 test: ## Unit and integration tests
 	$(UV) run pytest tests/unit tests/integration
 
+.PHONY: coverage-report
+coverage-report: ## Combine .coverage.* (unit, integration) into a Markdown table; fails below fail_under (pyproject.toml)
+	$(UV) run coverage combine --keep --quiet
+	$(UV) run coverage report --format=markdown
+
 .PHONY: coverage
-coverage: ## Unit and integration tests with coverage report
-	$(UV) run pytest tests/unit tests/integration --cov=rucio_opa_v1_policy --cov-report=term-missing --cov-report=xml
+coverage: test-unit test-integration ## Both suites, combined coverage with missing lines and coverage.xml
+	$(UV) run coverage combine --keep --quiet
+	$(UV) run coverage report
+	$(UV) run coverage xml --quiet
 
 .PHONY: up
 up: ## Start OPA with the contract policy (POLICY_TEST_OPA_URL=http://localhost:$(OPA_PORT))
