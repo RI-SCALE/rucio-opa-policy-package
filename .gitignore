@@ -17,3 +17,5 @@ wheels/
 .coverage
 coverage.xml
 .coverage.*
+
+.rego-coverage.json

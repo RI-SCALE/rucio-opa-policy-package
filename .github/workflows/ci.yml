@@ -35,7 +35,7 @@ jobs:
       - run: make build
 
   rego:
-    name: Rego - unit tests
+    name: Rego - unit tests and coverage
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +43,8 @@ jobs:
         with:
           version: 1.21.1
       - run: make test-rego
+      - name: Rego coverage (summary and gate)
+        run: make -s coverage-rego >> "$GITHUB_STEP_SUMMARY"
 
   integration:
     runs-on: ubuntu-latest

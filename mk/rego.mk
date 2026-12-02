@@ -9,6 +9,8 @@ OPA_RI_SCALE_REPO ?= https://github.com/RI-SCALE/opa-ri-scale.git
 OPA_RI_SCALE_REF  ?= 47909c2585cc72c3bf6c679224078f446cdfd4e2
 OPA_RI_SCALE_DIR  := $(OPA_DIR)/vendor/opa-ri-scale
 
+REGO_COVERAGE_MIN ?= 90   # own policies only; set just below the current value, then raise it
+
 .PHONY: require-opa
 require-opa:
 	@command -v opa >/dev/null || { echo "opa not on PATH — see https://www.openpolicyagent.org/docs#1-download-opa"; exit 1; }
@@ -42,3 +44,8 @@ bundle: require-opa ## OPA bundle: authz policy and the vendored evaluator, into
 	mkdir -p dist; out=$$(pwd)/dist/authz-bundle.tar.gz; \
 	(cd "$$tmp" && opa build -b . --ignore '*_test.rego' $(if $(VERSION),--revision $(VERSION)) -o "$$out"); \
 	tar -tzf "$$out" | grep -qx '/authz.rego' || { echo "bundle paths not relative to its root"; tar -tzf "$$out" | head; exit 1; }
+
+.PHONY: coverage-rego
+coverage-rego: require-opa ## Rego coverage of own policies (vendor and tests excluded) as Markdown; fails below REGO_COVERAGE_MIN
+	@opa test $(OPA_DIR) --coverage --format=json > .rego-coverage.json
+	@jq -r --argjson min $(REGO_COVERAGE_MIN) -f mk/rego-coverage.jq .rego-coverage.json
