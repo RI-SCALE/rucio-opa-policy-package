@@ -44,7 +44,9 @@ jobs:
           version: 1.21.1
       - run: make test-rego
       - name: Rego coverage (summary and gate)
-        run: make -s coverage-rego >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### Rego coverage (own policies, vendor excluded; gate ${REGO_MIN:-90}%)"
+            make -s coverage-rego; } >> "$GITHUB_STEP_SUMMARY"
 
   integration:
     runs-on: ubuntu-latest
@@ -75,4 +77,6 @@ jobs:
           pattern: coverage-*
           merge-multiple: true
       - name: Combined coverage (summary and gate)
-        run: make -s coverage-report >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### Python coverage (unit + integration; gate: fail_under in pyproject.toml)"
+            make -s coverage-report; } >> "$GITHUB_STEP_SUMMARY"
